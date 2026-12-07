@@ -71,7 +71,7 @@
         return out;
     }
 
-    // gen_metadata: 2 = packed step indices, 1 = chat model metadata { 4 = usage {1 input, 2 cache read, 3 output}, 9 = { 10 = { 1 ctxUsed, 4 ctxLimit } }, 19 model id, 21 model label }
+    // gen_metadata: 2 = packed step indices, 1 = chat model metadata { 4 = usage {1 model_enum, 2 input_tokens, 3 output_tokens, 5 cache_read_tokens, 9 response_tokens, 10 thinking_tokens}, 9 = { 10 = { 1 ctxUsed, 4 ctxLimit } }, 19 model id, 21 model label }
     function parseGenMetadata(buf) {
         const top = decodeFields(buf);
         const stepBytes = firstBytes(top, 2);
@@ -99,8 +99,8 @@
         return {
             steps,
             model: labelBytes ? Buffer.from(labelBytes).toString('utf8') : 'unknown',
-            input: firstVarint(uf, 1),
-            cacheRead: firstVarint(uf, 2),
+            input: firstVarint(uf, 2),
+            cacheRead: firstVarint(uf, 5),
             output: firstVarint(uf, 3),
             ctxUsed,
             ctxLimit
